@@ -1,0 +1,19 @@
+#ifndef BETA_NEG_BINOMIAL_3_HPP
+#define BETA_NEG_BINOMIAL_3_HPP
+#include "bnb/beta_neg_binomial_3_lpmf.hpp" 
+#include "bnb/beta_neg_binomial_3_cdf.hpp" 
+#include "bnb/beta_neg_binomial_3_lcdf.hpp" 
+#include "bnb/beta_neg_binomial_3_lccdf.hpp" 
+#include "bnb/beta_neg_binomial_3_rng.hpp" 
+#endif // BETA_NEG_BINOMIAL_3_HPP
+
+
+#ifndef CU_BETA_NEG_BINOMIAL_3_HPP
+#define CU_BETA_NEG_BINOMIAL_3_HPP
+#include "bnb/cu_beta_neg_binomial_3_lpmf.hpp"
+// #include "bnb/cu_beta_neg_binomial_3_cdf.hpp"
+// #include "bnb/cu_beta_neg_binomial_3_lcdf.hpp"
+// #include "bnb/cu_beta_neg_binomial_3_lccdf.hpp"
+// #include "bnb/cu_beta_neg_binomial_3_rng.hpp"
+#endif // CU_BETA_NEG_BINOMIAL_3_HPP
+
