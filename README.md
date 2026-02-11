@@ -53,20 +53,22 @@ cd covimod-scale-free
 The main Stan model is under `model/bnb`. Run the model by:
 
 ```sh
-python model bnb_r30_bg.py
+python model/bnb_r30_bg.py
 ```
 
 After the run finishes, a subfolder will be created under `model/bnb`, containing posterior samples, diagnostics, plots, and logs.
 
 
-<!-- ### Model with geographical differences
-
-TBA
 
 ### Variable selection
 
-TBA
- -->
+Documentation WIP...
+
+
+### Epidemic simulation
+
+Documentation WIP...
+
 
 
 

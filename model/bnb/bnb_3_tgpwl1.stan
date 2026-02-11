@@ -19,7 +19,6 @@ data {
   matrix[A,G] weight_g;
   array[4,2] int<lower=0,upper=85> age_bounds;
   array[W] int<lower=0> y_max_vec;
-  // int<lower=0, upper=1> include_beta_r;
   // HSGP parameters
   real<lower=0> C1;
   int<lower=0> M1;
@@ -41,7 +40,6 @@ parameters {
   real xi_0;
   real xi_F;
   vector[W-1] xi_w;
-  // vector[include_beta_r ? 1 : 0]  beta_r;
 
   real<lower=0> gp_a_sigma;
   matrix<lower=0>[G,W] gp_a_l;
@@ -224,9 +222,9 @@ generated quantities {
   vector[W] t2080;
   vector[W] mean2080;
   vector[W] t8020;
-  matrix[y_max_pad+1,W] bnb_wccdfe_trunc_500; //80/20rule
-  matrix[y_max_pad+1,W] bnb_wfrac_trunc_500; //80/20rule
-  matrix[y_max_pad+1,W] bnb_wmean_trunc_500; //80/20rule
+  matrix[y_max_pad+1,W] bnb_wccdfe_trunc_pad; //80/20rule
+  matrix[y_max_pad+1,W] bnb_wfrac_trunc_pad; //80/20rule
+  matrix[y_max_pad+1,W] bnb_wmean_trunc_pad; //80/20rule
   {
     array[W] matrix[y_max_pad+1,G*A] bnb_pmf;
     for (w in 1:W) {
@@ -239,29 +237,29 @@ generated quantities {
     
     for (w in 1:W) {
       vector[y_max_pad+1] tmp_bnb_wpmf_trunc = normalize_by_col(bnb_pmf[w]) * weight;
-      bnb_wccdfe_trunc_500[:,w] = reverse(cumulative_sum(reverse(tmp_bnb_wpmf_trunc)));
+      bnb_wccdfe_trunc_pad[:,w] = reverse(cumulative_sum(reverse(tmp_bnb_wpmf_trunc)));
       vector[y_max_pad+1] seq = linspaced_vector(y_max_pad+1, 0, y_max_pad);
       real mu_t = dot_product(seq, tmp_bnb_wpmf_trunc);
-      bnb_wfrac_trunc_500[:,w] = reverse(cumulative_sum(reverse( seq .* tmp_bnb_wpmf_trunc ))) / mu_t;
-      bnb_wmean_trunc_500[:,w] = reverse(cumulative_sum(reverse( seq .* tmp_bnb_wpmf_trunc )));
+      bnb_wfrac_trunc_pad[:,w] = reverse(cumulative_sum(reverse( seq .* tmp_bnb_wpmf_trunc ))) / mu_t;
+      bnb_wmean_trunc_pad[:,w] = reverse(cumulative_sum(reverse( seq .* tmp_bnb_wpmf_trunc )));
 
       // trapezoids approx of gini coefficient. need increasing order
-      vector[y_max_pad+1] x_vec = reverse(bnb_wccdfe_trunc_500[:,w]);
-      vector[y_max_pad+1] y_vec = reverse(bnb_wfrac_trunc_500[:,w]);
+      vector[y_max_pad+1] x_vec = reverse(bnb_wccdfe_trunc_pad[:,w]);
+      vector[y_max_pad+1] y_vec = reverse(bnb_wfrac_trunc_pad[:,w]);
       int n = y_max_pad + 1;
       gini_coef[w] = dot_product(x_vec[2:n] - x_vec[1:(n-1)], y_vec[1:(n-1)] + y_vec[2:n]) - 1;
 
       // 80/20 linear interpolation
       for (i in 1:(y_max_pad+1)) {
-        if (bnb_wccdfe_trunc_500[i,w] > 0.2 && bnb_wccdfe_trunc_500[i+1,w] < 0.2) {
-          t2080[w] = linear_interpolation(0.2, bnb_wccdfe_trunc_500[i+1,w], bnb_wccdfe_trunc_500[i,w], bnb_wfrac_trunc_500[i+1,w], bnb_wfrac_trunc_500[i,w]);
-          mean2080[w] = linear_interpolation(0.2, bnb_wccdfe_trunc_500[i+1,w], bnb_wccdfe_trunc_500[i,w], bnb_wmean_trunc_500[i+1,w], bnb_wmean_trunc_500[i,w]);
+        if (bnb_wccdfe_trunc_pad[i,w] > 0.2 && bnb_wccdfe_trunc_pad[i+1,w] < 0.2) {
+          t2080[w] = linear_interpolation(0.2, bnb_wccdfe_trunc_pad[i+1,w], bnb_wccdfe_trunc_pad[i,w], bnb_wfrac_trunc_pad[i+1,w], bnb_wfrac_trunc_pad[i,w]);
+          mean2080[w] = linear_interpolation(0.2, bnb_wccdfe_trunc_pad[i+1,w], bnb_wccdfe_trunc_pad[i,w], bnb_wmean_trunc_pad[i+1,w], bnb_wmean_trunc_pad[i,w]);
           break;
         }
       }
       for (i in 1:(y_max_pad+1)) {
-        if (bnb_wfrac_trunc_500[i,w] > 0.8 && bnb_wfrac_trunc_500[i+1,w] < 0.8) {
-          t8020[w] = linear_interpolation(0.8, bnb_wfrac_trunc_500[i+1,w], bnb_wfrac_trunc_500[i,w], bnb_wccdfe_trunc_500[i+1,w], bnb_wccdfe_trunc_500[i,w]);
+        if (bnb_wfrac_trunc_pad[i,w] > 0.8 && bnb_wfrac_trunc_pad[i+1,w] < 0.8) {
+          t8020[w] = linear_interpolation(0.8, bnb_wfrac_trunc_pad[i+1,w], bnb_wfrac_trunc_pad[i,w], bnb_wccdfe_trunc_pad[i+1,w], bnb_wccdfe_trunc_pad[i,w]);
           break;
         }
       }
